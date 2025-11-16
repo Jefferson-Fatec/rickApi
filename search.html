@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Buscar Rick and Morty</title>
+  </head>
+  <body>
+    <h1>Buscar personagem por nome</h1>
+
+    <form id="form-busca">
+      <label for="nome">Nome:</label>
+      <input id="nome" placeholder="Ex: Morty" />
+      <button type="submit">Buscar</button>
+    </form>
+
+    <div id="status">Pronto</div>
+    <ul id="results"></ul>
+
+    <p><a href="index.html">Voltar — Lista inicial</a></p>
+
+    <script>
+      // Simples e direto: busca por nome e mostra resultado
+      const URL_API = 'https://rickandmortyapi.com/api/character';
+      const form = document.getElementById('form-busca');
+      const campoNome = document.getElementById('nome');
+      const resultados = document.getElementById('results');
+      const statusMsg = document.getElementById('status');
+
+      function render(lista) {
+        resultados.innerHTML = '';
+        if (!lista || lista.length === 0) return statusMsg.textContent = 'Nenhum resultado';
+        lista.forEach(p => {
+          const li = document.createElement('li');
+          const img = document.createElement('img'); img.src = p.image; img.width = 64; img.alt = p.name;
+          li.append(img, document.createTextNode(' ' + p.name));
+          resultados.appendChild(li);
+        });
+        statusMsg.textContent = 'Concluído';
+      }
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        statusMsg.textContent = 'Carregando...';
+        try {
+          const nome = campoNome.value.trim();
+          const res = await fetch(URL_API + '?name=' + encodeURIComponent(nome));
+          if (!res.ok) {
+            if (res.status === 404) return render([]);
+            throw new Error('Erro ' + res.status);
+          }
+          const data = await res.json();
+          render(data.results);
+        } catch (err) {
+          console.error(err);
+          statusMsg.textContent = 'Falha: ' + err.message;
+        }
+      });
+    </script>
+  </body>
+</html>

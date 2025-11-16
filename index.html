@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Rick and Morty API - Consulta simples</title>
+	</head>
+	<body>
+		<h1>Rick and Morty — Consulta simples</h1>
+
+		<!-- Lista simples: mostra personagens (página 1) -->
+		<p>Abaixo estão os personagens carregados (primeira página). <a href="search.html">Ir para busca por nome</a></p>
+
+		<main>
+			<div id="status">Pronto</div>
+			<ul id="results"></ul>
+		</main>
+
+		<script>
+			// Código pequeno para carregar personagens (somente primeira página)
+			const URL_API = 'https://rickandmortyapi.com/api/character';
+			const resultados = document.getElementById('results');
+			const statusMensagem = document.getElementById('status');
+
+			// Render simples
+			function renderizar(lista) {
+				resultados.innerHTML = '';
+				if (!lista || lista.length === 0) return statusMensagem.textContent = 'Nenhum personagem encontrado.';
+				lista.forEach(p => {
+					const li = document.createElement('li');
+					const img = document.createElement('img'); img.src = p.image; img.alt = p.name; img.width = 80;
+					li.append(img, document.createTextNode(p.name));
+					resultados.appendChild(li);
+				});
+				statusMensagem.textContent = 'Concluído.';
+			}
+
+			// Busca e renderiza primeira página
+			async function carregar() {
+				statusMensagem.textContent = 'Carregando...';
+				try {
+					const res = await fetch(URL_API);
+					const data = await res.json();
+					renderizar(data.results);
+				} catch (e) { console.error(e); statusMensagem.textContent = 'Erro ao carregar.' }
+			}
+
+			carregar();
+		</script>
+	</body>
+</html>
+
